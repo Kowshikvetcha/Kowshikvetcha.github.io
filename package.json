@@ -1,0 +1,15 @@
+{
+  "name": "kowshik-vetcha-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "echo 'Static site ready'",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check script.js && node --check content.js && node --check project.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

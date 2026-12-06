@@ -9,7 +9,7 @@ window.PORTFOLIO = {
   tagline:
     "I architect and deploy production ML & GenAI systems — from demand forecasting and fraud detection to enterprise RAG — and keep them accurate with end-to-end MLOps.",
   location: "Hyderabad, India",
-  available: true, // shows the "Open to opportunities" badge
+  available: false, // shows the "Open to opportunities" badge
   resumeUrl: "assets/Vetcha_Kowshik_Resume.pdf", // e.g. "assets/resume.pdf" — leave empty to hide the button
 
   about: [

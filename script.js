@@ -9,7 +9,7 @@
   $("hero-name").textContent = d.shortName || d.name;
   $("hero-role").textContent = d.role;
   $("hero-tagline").textContent = d.tagline;
-  if (!d.available) $("badge").remove();
+  if (!d.available) $("badge")?.remove();
   if (d.resumeUrl) $("resume-link").href = d.resumeUrl;
   else $("resume-link").remove();
 
@@ -44,22 +44,81 @@
   const extIcon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>`;
 
   $("projects-grid").innerHTML = d.projects
-    .map(
-      (p) => `<article class="card project-card">
-        <div class="project-top">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" class="folder"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-          <div class="project-links">
-            ${p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener" aria-label="GitHub">${ghIcon}</a>` : ""}
-            ${p.live ? `<a href="${esc(p.live)}" target="_blank" rel="noopener" aria-label="Live site">${extIcon}</a>` : ""}
+    .map((p, idx) => {
+      const isFeatured = idx === 0;
+      const num = String(idx + 1).padStart(2, "0");
+      const category = p.details?.category || p.org || "Case Study";
+      const metrics = p.details?.metrics || [];
+      const linksHtml = `
+        <div class="project-links">
+          ${p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener" aria-label="GitHub">${ghIcon}</a>` : ""}
+          ${p.live ? `<a href="${esc(p.live)}" target="_blank" rel="noopener" aria-label="Live site">${extIcon}</a>` : ""}
+        </div>`;
+      const titleHtml = `<h4>${p.id ? `<a class="card-link" href="project.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a>` : esc(p.title)}</h4>`;
+      const tagsHtml = `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+      const readMoreHtml = p.id ? `<p class="read-more">Read case study <span>→</span></p>` : "";
+
+      if (isFeatured) {
+        const telemetryHtml = metrics.length
+          ? `<div class="bento-telemetry" aria-label="Key project metrics">
+              ${metrics
+                .slice(0, 4)
+                .map(
+                  (m) => `<div class="bento-stat">
+                    <strong>${esc(m.value)}</strong>
+                    <span>${esc(m.label)}</span>
+                  </div>`
+                )
+                .join("")}
+            </div>`
+          : "";
+        return `<article class="card project-card bento-featured">
+          <div class="bento-featured-grid">
+            <div class="bento-main">
+              <div class="project-top">
+                <span class="project-kicker"><span class="kicker-num">${num}</span><span class="kicker-sep">·</span>${esc(category)}</span>
+                ${linksHtml}
+              </div>
+              ${titleHtml}
+              <p>${esc(p.description)}</p>
+              <div class="bento-footer">
+                ${tagsHtml}
+                ${readMoreHtml}
+              </div>
+            </div>
+            ${telemetryHtml}
           </div>
+        </article>`;
+      }
+
+      const miniMetricsHtml = metrics.length
+        ? `<div class="bento-mini-metrics">
+            ${metrics
+              .slice(0, 2)
+              .map(
+                (m) => `<div class="mini-stat">
+                  <strong>${esc(m.value)}</strong>
+                  <span>${esc(m.label)}</span>
+                </div>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+      return `<article class="card project-card">
+        <div class="project-top">
+          <span class="project-kicker"><span class="kicker-num">${num}</span><span class="kicker-sep">·</span>${esc(category)}</span>
+          ${linksHtml}
         </div>
-        ${p.org ? `<span class="project-org">${esc(p.org)}</span>` : ""}
-        <h4>${p.id ? `<a class="card-link" href="project.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a>` : esc(p.title)}</h4>
+        ${titleHtml}
         <p>${esc(p.description)}</p>
-        <ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-        ${p.id ? `<p class="read-more">Read case study <span>→</span></p>` : ""}
-      </article>`
-    )
+        ${miniMetricsHtml}
+        <div class="bento-footer">
+          ${tagsHtml}
+          ${readMoreHtml}
+        </div>
+      </article>`;
+    })
     .join("");
 
   const badgeIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>`;
