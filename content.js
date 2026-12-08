@@ -5,7 +5,7 @@
 window.PORTFOLIO = {
   name: "Kowshik Vetcha",
   shortName: "Kowshik",
-  role: "Machine Learning Engineer",
+  role: "ML and AI Engineer",
   tagline:
     "I architect and deploy production ML & GenAI systems — from demand forecasting and fraud detection to enterprise RAG — and keep them accurate with end-to-end MLOps.",
   location: "Hyderabad, India",
