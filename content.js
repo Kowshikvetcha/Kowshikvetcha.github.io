@@ -139,6 +139,78 @@ window.PORTFOLIO = {
       }
     },
     {
+      id: "jobhunt-langgraph",
+      title: "JobHunt LangGraph",
+      description:
+        "An end-to-end job-search automation system built on LangGraph. Sweeps ~115 job boards (~19k postings in 37s), filters with a rules-first LLM triage funnel for ~$0.25, tailors résumés with citation checks, fills live ATS browser forms with read-back verification, and pauses for human approval before any at-most-once submission.",
+      tags: ["LangGraph", "Python", "Playwright", "SQLite", "LangSmith", "Evals"],
+      github: "https://github.com/Kowshikvetcha/jobhunt-langgraph",
+      live: "",
+      details: {
+        category: "Agentic AI · Workflow Orchestration",
+        summary:
+          "A multi-graph job-search engine built with LangGraph that discovers ~19,000 postings across 115 boards, runs a rules-first LLM triage funnel, tailors résumés with strict citation guards, fills real browser forms with read-back verification, and tracks Gmail replies — keeping a human in the loop at every side effect.",
+        problem:
+          "Applying to jobs at scale means checking over a hundred company boards daily, filtering thousands of irrelevant listings, tailoring résumés without hallucinating experience, and filling repetitive ATS forms. Naive scripts fail silently when a board goes down, and unguarded LLM agents risk inventing résumé claims or submitting unverified form answers.",
+        solution:
+          "A checkpointed LangGraph architecture split into dedicated graphs for discovery, triage, application preparation, and inbox tracking. Rules handle bulk filtering for free before cached LLM nodes evaluate fit; résumé rewrites must cite original bullets verified by deterministic code; and browser automation fills and reads back every field before pausing for explicit human approval.",
+        metrics: [
+          { value: "19,383", label: "Postings swept across ~115 sources in 37 s" },
+          { value: "$0.25", label: "Full triage run cost via rules-first funnel" },
+          { value: "15 / 15", label: "Live ATS form fields verified on read-back" },
+          { value: "449", label: "Automated offline & live model tests" }
+        ],
+        sections: [
+          {
+            title: "Parallel discovery & rules-first triage funnel",
+            list: [
+              "**Fan-out discovery:** the `discover` graph uses LangGraph's `Send` to query ~115 ATS boards and feeds in parallel with per-source retry policies, timeouts and health records. Postings write directly to SQLite so 135 MB of text never bloats graph state.",
+              "**Rules before tokens:** deterministic title regexes cut 19,383 postings down to 1,455 in milliseconds, and location, experience and keyword gates narrow those to 36 candidates before any LLM is called.",
+              "**Structured facts + judge:** a fast model extracts requirements and evidence as structured facts, deterministic code computes the score, and a judge model reviews only borderline cases (scores 45–69) with `SqliteCache` making re-runs free."
+            ]
+          },
+          {
+            title: "Checkpointed application threads & answer bank",
+            list: [
+              "**One thread per attempt:** each application runs as a durable `AsyncSqliteSaver` thread that pauses via `interrupt()` and resumes across processes with `Command(resume=...)`, binding approval to a cryptographic hash of the exact packet reviewed.",
+              "**Layered question resolution:** form questions fan out in parallel — deterministic rules over confirmed facts run first, semantic search over past answers in LangGraph's Store runs second (0.85 similarity threshold with compatibility checks), and an LLM + judge handles the rest.",
+              "**Single batched interrupt:** legal, salary and diversity questions never touch an LLM; any unresolved questions are batched into one human pause (answering 19 of 26 questions automatically on a real form and asking 7)."
+            ]
+          },
+          {
+            title: "Citation-checked résumé tailoring",
+            list: [
+              "**Evaluator-optimizer loop:** the `tailor` subgraph rewrites résumé bullets for the target role while citing which source bullet in the master résumé each rewrite comes from.",
+              "**Code guards before the judge:** deterministic rules verify that no new numbers, unmentioned tools or cross-employer claims appear; a judge model then checks for inflated scope, falling back to original wording if anything fails.",
+              "**Reversible privacy masking:** personal identifiers are replaced with numbered placeholders before leaving the machine and restored locally before rendering the one-page PDF (~$0.015 per run)."
+            ]
+          },
+          {
+            title: "Fail-closed browser filling & at-most-once submission",
+            list: [
+              "**Read-back verification:** Playwright fills Greenhouse, Lever, Ashby and Workable forms from approved answers, waits for the DOM to settle, and reads every field back; unreadable or unexpected required fields fail closed and never guess.",
+              "**Boxed read-only form agent:** when deterministic DOM walking cannot label a custom field, a read-only agent inspects the page without typing or clicking tools, defending against prompt injection from job pages.",
+              "**At-most-once submit & Naukri flow:** write-ahead attempt rows with a partial unique index in SQLite prevent duplicate clicks across processes, and Naukri's post-click chat drawers close immediately without saving if an unapproved question appears."
+            ]
+          },
+          {
+            title: "Gmail application tracker, local console & evaluations",
+            list: [
+              "**Metadata-first inbox tracking:** sender/subject rules drop non-application emails without downloading bodies; remaining masked excerpts are classified in batches where each prediction must quote its source email.",
+              "**Zero-JS-framework local console:** a CSP-locked local web console and daily runner manage queues, leases and approvals with zero inline scripts.",
+              "**LangSmith evaluation suites:** labelled evaluation sets test fit assessment (8/8), question answering (12/12 with 0% false-answer rate) and mail sorting (14/14) alongside 444 offline tests and 38 Architectural Decision Records (ADRs)."
+            ]
+          }
+        ],
+        stack: [
+          { group: "Orchestration", items: ["LangGraph", "LangChain", "LangSmith", "AsyncSqliteSaver"] },
+          { group: "Backend & Data", items: ["Python 3.12", "uv", "SQLite", "Pydantic"] },
+          { group: "Browser & Mail", items: ["Playwright", "Chrome CDP", "Gmail API"] },
+          { group: "Quality & Privacy", items: ["Pytest", "Reversible Masking", "Pre-commit Hooks", "38 ADRs"] }
+        ]
+      }
+    },
+    {
       id: "nifty50-event-study",
       title: "Nifty 50 Event Study",
       description:
